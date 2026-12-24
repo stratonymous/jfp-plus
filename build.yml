@@ -1,0 +1,29 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: '' }
+          - { os: ubuntu-latest, target: Android32 }
+          - { os: ubuntu-latest, target: Android64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v5.10.1
+          target: ${{ matrix.target }}
+          combine: true
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: ${{ steps.c.outputs.build-output }}
